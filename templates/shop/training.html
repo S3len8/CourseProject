@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ training.title }}{% endblock %}
+
+{% block content %}
+
+{% if progress_message %}
+  <div class="alert alert-info mt-3 text-center">
+    {{ progress_message }}
+  </div>
+{% endif %}
+
+<div class="wide-container my-5">
+
+  <!-- Центрування всього контенту -->
+  <div class="d-flex justify-content-center">
+    <div class="col-lg-8" style="width: 100%">
+
+      <!-- КАРТКА ТРЕНУВАННЯ -->
+      <div class="card shadow-lg border-0 p-4 mb-4 rounded-4">
+        <h2 class="fw-bold mb-2 text-center">{{ training.title }}</h2>
+        <p class="text-muted text-center mb-3">{{ training.category }}</p>
+
+        <h4 class="text-success fw-semibold text-center">💰 {{ training.price }} грн</h4>
+
+        <p class="text-secondary text-center mb-3">
+          👥 <strong>{{ training.members_count }}</strong> користувачів
+        </p>
+
+        <!-- КНОПКИ -->
+        <div class="d-flex flex-wrap gap-2 justify-content-center mb-3 mt-3">
+          {% if user.is_authenticated %}
+            {% if user == course.trainer or user.is_superuser or user in training.members.all %}
+              <a href="{% url 'shop:lessons' training.id %}" class="btn btn-primary px-4">
+                Переглянути тренування
+              </a>
+            {% else %}
+              <button class="btn btn-outline-secondary px-4" disabled>
+                Ви не записані
+              </button>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'shop:login' %}" class="btn btn-warning px-4">
+              Увійти, щоб переглядати
+            </a>
+          {% endif %}
+
+          {% if user == training.trainer %}
+            <a href="{% url 'shop:course_students' training.id %}" class="btn btn-outline-primary px-4">
+              👨‍🎓 Користувачі
+            </a>
+          {% endif %}
+        </div>
+
+        <hr>
+
+        <!-- ОЦІНКА -->
+        <div class="text-center">
+          <h6 class="text-uppercase text-muted mb-2">⭐ Оцінка</h6>
+
+          <div class="mb-3">
+            <strong>{{ training.average_rating }}</strong> / 5
+            {% load custom_tags %}
+            {% for i in 1|to:6 %}
+              {% if i <= training.average_rating %}
+                <i class="bi bi-star-fill text-warning"></i>
+              {% else %}
+                <i class="bi bi-star text-warning"></i>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {% if user.is_authenticated and user in training.members.all %}
+            <form method="post" action="{% url 'shop:rate_course' training.id %}">
+              {% csrf_token %}
+              <div class="rating d-flex justify-content-center">
+                {% for i in "54321" %}
+                  <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}">
+                  <label for="star{{ i }}">★</label>
+                {% endfor %}
+              </div>
+              <button type="submit" class="btn btn-success btn-sm mt-3">Оцінити</button>
+            </form>
+          {% else %}
+            <p class="text-muted mt-2">Тільки учасники можуть залишати оцінку.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- СЛАЙДЕР -->
+      <div style="margin-bottom: 24px;">
+        <div class="wrapper rounded-4" style="height: 100%; width: 100%; background-color: #0d0d0d; border-radius: 1.7% 1.7%; border-style: solid; border-width: 2px; border-color: white;">
+          <div id="courseCarousel" class="carousel slide shadow rounded overflow-hidden rounded-4" data-bs-ride="carousel">
+            <div class="carousel-inner">
+              {% for img in images %}
+                  <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                      <img src="{{ img.image.url }}" class="d-block rounded-4"  style="height: 420px; object-fit: cover; width: 100%;" alt="slide">
+                  </div>
+              {% endfor %}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#courseCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#courseCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ОПИС -->
+      <div class="card shadow-md rounded-4">
+        <div class="card-body p-4">
+          <h3 class="fw-bold mb-3 text-center">Опис тренувань</h3>
+          <p class="card-text">{{ training.description|linebreaks }}</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ⭐ Стилі рейтингу -->
+<style>
+.rating {
+  direction: rtl;
+  display: inline-flex;
+}
+.rating input {
+  display: none;
+}
+.rating label {
+  font-size: 2rem;
+  color: lightgray;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+}
+.rating input:checked ~ label,
+.rating label:hover,
+.rating label:hover ~ label {
+  color: gold;
+}
+</style>
+
+{% endblock %}

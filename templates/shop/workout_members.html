@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Користувачі {{ training.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="text-center mb-4">Список відвідувачів "{{ training.title }}"</h2>
+
+  {% if members %}
+    <table class="table table-bordered table-hover text-center align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Username</th>
+          <th>Email address</th>
+          <th>First name</th>
+          <th>Last name</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in members %}
+          <tr>
+            <td>{{ member.username }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.first_name }}</td>
+            <td>{{ member.last_name }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-center text-muted">Поки що жоден відвідувач не приєднався до цього тренування.</p>
+  {% endif %}
+</div>
+{% endblock %}

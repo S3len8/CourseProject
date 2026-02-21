@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ workout.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Назва уроку -->
+  <h1 class="fw-bold text-uppercase mt-6 mb-4" style="text-align: left;">
+    {{ workout.title }}
+  </h1>
+  <a class="btn btn-secondary mb-4" href={% url "shop:lessons" training.id %}> ⬅️ Назад до списку вправ </a>
+
+    <!-- Якщо є матеріал -->
+    {% if material.top_text %}
+      <div class="text-center mb-4">
+        <p class="fs-5" style="text-align: justify;">{{ material.top_text }}</p>
+      </div>
+    {% endif %}
+
+    <!-- Зображення -->
+    <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
+      {% if material.image1 %}
+        <img src="{{ material.image1.url }}" class="img-fluid rounded shadow" style="max-width: 45%;">
+      {% endif %}
+      {% if material.image2 %}
+        <img src="{{ material.image2.url }}" class="img-fluid rounded shadow" style="max-width: 45%;">
+      {% endif %}
+    </div>
+
+    <!-- Нижній текст -->
+    {% if material.bottom_text %}
+      <div class="text-center mb-4">
+        <p class="fs-5" style="text-align: justify;">{{ material.bottom_text }}</p>
+      </div>
+    {% endif %}
+    {% if user.is_authenticated %}
+      {% if user == course.trainer or user.is_superuser %}
+          <!-- Кнопка для показу матеріалів -->
+        <div class="text-center mb-4">
+          <button id="show-material-btn" class="btn btn-dark">Редагувати урок</button>
+        </div>
+
+        <!-- Блок, який зʼявиться після натискання -->
+        <div id="material-section" style="display: none;">
+        <!-- Форма редагування -->
+        {% if can_edit %}
+          <div class="card mt-5 p-4 shadow-sm">
+            <h4 class="mb-3">Редагувати або додати матеріал</h4>
+            <form method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ form.as_p }}
+              <button type="submit" class="btn btn-dark mt-2">Зберегти</button>
+            </form>
+          </div>
+        {% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+
+<!-- JavaScript для показу блоку -->
+<script>
+  document.getElementById('show-material-btn').addEventListener('click', function() {
+    const section = document.getElementById('material-section');
+    section.style.display = 'block';
+    this.style.display = 'none'; // сховати кнопку після натискання
+  });
+</script>
+
+
+</div>
+{% endblock %}
